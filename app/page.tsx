@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { SmokeHeadline } from '@/components/SmokeHeadline'
 import Link from 'next/link'
 import { LiquidGlass }       from '@/components/LiquidGlass'
 import { GitHubHeatmap }     from '@/components/GitHubHeatmap'
@@ -69,7 +70,7 @@ export default async function Home() {
       {/* ═════════════ HERO — two-column: identity card | annotated intro ═════════════ */}
       <section className="signature-hero" aria-labelledby="signature-title">
         <p className="signature-kicker">Nanda Kumar R <span>Full Stack Developer</span></p>
-        <h1 id="signature-title">Full stack developer.<br /><span>Detail in every layer.</span></h1>
+        <SmokeHeadline id="signature-title" lines={['Full stack developer.', 'Detail in every layer.']} />
         <p className="signature-lede">I&rsquo;m Nanda. I design and build web applications<br />with clear interfaces and dependable foundations.</p>
         <div className="signature-actions">
           <a className="signature-primary" href={featured.length > 0 ? "#selected-work" : "/work"}>Explore my work <span aria-hidden="true">↗</span></a>

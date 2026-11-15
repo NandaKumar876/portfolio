@@ -6847,3 +6847,43 @@ html[data-theme='light'] .certs-row-link:hover { opacity: 0.6; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html .signature-stage, html .home-work-row, html .lg, html .nav { background: var(--bg-soft); }
 }
+/* Original smoke typography. The text remains real, selectable HTML. */
+.signature-hero h1.smoke-headline { position: relative; isolation: isolate; animation: none; overflow: visible; }
+.signature-hero .smoke-headline span {
+  background: none; -webkit-text-fill-color: currentColor;
+  animation: none; color: inherit;
+}
+.signature-hero .smoke-headline .smoke-line { display: block; position: relative; color: var(--ink-strong); }
+.signature-hero .smoke-headline .smoke-line:last-child { color: var(--ink-muted); }
+.signature-hero .smoke-headline .smoke-word { display: inline-block; white-space: pre; }
+.signature-hero .smoke-headline .smoke-letter { display: inline-block; }
+.smoke-filter-defs { position: absolute; pointer-events: none; }
+.signature-hero .smoke-headline .smoke-cloud {
+  position: absolute; inset: 0; pointer-events: none; user-select: none;
+  color: var(--ink-muted); opacity: 0; z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signature-hero .smoke-headline .smoke-letter {
+    animation: smoke-condense 1.2s var(--smoke-delay) cubic-bezier(.16,1,.3,1) both;
+  }
+  .signature-hero .smoke-headline .smoke-cloud {
+    animation: smoke-dissipate 2.3s var(--smoke-delay) ease-out both;
+  }
+  .signature-hero:has(.smoke-headline) .signature-lede { animation-delay: 1.15s; }
+  .signature-hero:has(.smoke-headline) .signature-actions { animation-delay: 1.35s; }
+}
+@keyframes smoke-condense {
+  0% { opacity: 0; filter: blur(12px); transform: translate(var(--smoke-drift),.32em) scale(1.12); }
+  40% { opacity: .45; filter: blur(5px); }
+  100% { opacity: 1; filter: blur(0); transform: translate(0,0) scale(1); }
+}
+@keyframes smoke-dissipate {
+  0% { opacity: 0; transform: translate(-.12em,.18em) scale(1.04); }
+  25% { opacity: .5; }
+  65% { opacity: .18; }
+  100% { opacity: 0; transform: translate(.16em,-.55em) scale(1.09); }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .signature-hero .smoke-headline .smoke-cloud { display: none; }
+  .signature-hero .smoke-headline .smoke-letter { animation: none; opacity: 1; filter: none; transform: none; }
+}
