@@ -4,6 +4,7 @@ import { Nav }               from '@/components/Nav'
 import { CommandPalette }    from '@/components/CommandPalette'
 import { KeyboardShortcuts } from '@/components/KeyboardShortcuts'
 import { getProjects }       from '@/lib/projects'
+import { ScrollMotion } from '@/components/ScrollMotion'
 import '@/app/globals.css'
 
 export const metadata: Metadata = {
@@ -63,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </Script>
 
         <Nav />
-        <main>{children}</main>
+        <main>{children}</main><ScrollMotion />
         <footer className="footer">
           <span>Nanda</span>
           <span className="footer-divider">·</span>
