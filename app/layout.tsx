@@ -32,9 +32,8 @@ export const metadata: Metadata = {
   },
 }
 
-/* On first ever visit, persist 'light' so the default sticks across reloads.
-   Subsequent visits respect whatever the user explicitly toggled to. */
-const THEME_INIT = `(function(){try{var s=localStorage.getItem('theme');var t=(s==='dark'||s==='light')?s:'light';if(!s){localStorage.setItem('theme','light');}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`
+/* A separate preference lets the graphite redesign start dark, then respects toggles. */
+const THEME_INIT = `(function(){try{var s=localStorage.getItem('graphite-theme');document.documentElement.setAttribute('data-theme',s==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`
 
 const REJECTION_GUARD = `window.addEventListener('unhandledrejection',function(event){if(event.reason&&(event.reason.message&&event.reason.message.includes('MetaMask')||event.reason.code===4001||String(event.reason).includes('MetaMask'))){event.preventDefault();}});`
 
@@ -43,7 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const projectLite = projects.map(p => ({ title: p.title, slug: p.slug, description: p.description }))
 
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

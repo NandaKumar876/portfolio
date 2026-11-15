@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react'
 type Theme = 'light' | 'dark'
 
 function readTheme(): Theme {
-  if (typeof document === 'undefined') return 'light'
-  return (document.documentElement.getAttribute('data-theme') as Theme) ?? 'light'
+  if (typeof document === 'undefined') return 'dark'
+  return (document.documentElement.getAttribute('data-theme') as Theme) ?? 'dark'
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>('light')
+  const [theme, setTheme] = useState<Theme>('dark')
 
   useEffect(() => {
     setTheme(readTheme())
@@ -19,7 +19,7 @@ export function ThemeToggle() {
   function toggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
     document.documentElement.setAttribute('data-theme', next)
-    try { localStorage.setItem('theme', next) } catch {}
+    try { localStorage.setItem('graphite-theme', next) } catch {}
     setTheme(next)
   }
 
