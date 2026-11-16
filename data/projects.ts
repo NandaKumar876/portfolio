@@ -67,7 +67,7 @@ export const PROJECTS: Project[] = [
     index: '04',
     title: 'CyberBug — AI Cybersecurity Platform',
     year: '2026',
-    description: 'An AI-driven cybersecurity detection platform for unidirectional IP traffic that observes, analyzes, detects, explains, and alerts — without ever interfering with the protected network.',
+    description: 'Developed for Smart India Hackathon (SIH) 2026, CyberBug is an AI-driven cybersecurity detection platform for unidirectional IP traffic that observes, analyzes, detects, explains, and alerts — without ever interfering with the protected network.',
     tags: ['Python', 'TypeScript', 'AI'],
     repoUrl: 'https://github.com/NandaKumar876/cyberbug',
     features: [
