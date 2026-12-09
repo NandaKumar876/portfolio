@@ -29,7 +29,7 @@ export function validateEmailConfig(): EmailConfigValidation {
   const smtpHost = process.env.SMTP_HOST || (smtpUser ? 'smtp.gmail.com' : '')
 
   const emailFrom = process.env.EMAIL_FROM || process.env.FROM_EMAIL || smtpUser || ''
-  const emailTo = process.env.ADMIN_EMAIL || process.env.EMAIL_TO || process.env.NOTIFY_EMAIL || process.env.NEXT_PUBLIC_ADMIN_EMAIL || smtpUser || ''
+  const emailTo = process.env.ADMIN_EMAIL || process.env.EMAIL_TO || process.env.NOTIFY_EMAIL || process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'nandakumarr3030@gmail.com'
 
   const smtpPortStr = process.env.SMTP_PORT
   const smtpPort = parseInt(smtpPortStr || '587', 10)
@@ -69,17 +69,10 @@ export function validateEmailConfig(): EmailConfigValidation {
       error,
       details: {
         missingVars: [
-          'ADMIN_EMAIL or NOTIFY_EMAIL',
           'RESEND_API_KEY (or SMTP credentials)',
         ],
       },
     }
-  }
-
-  if (!emailTo) {
-    const error = 'Recipient admin email is not set. Please define ADMIN_EMAIL, EMAIL_TO, or NOTIFY_EMAIL in Vercel environment variables.'
-    console.error('[EmailConfig] ERROR:', error)
-    return { valid: false, provider: hasResend ? 'resend' : 'smtp', error }
   }
 
   if (hasResend) {
@@ -199,14 +192,7 @@ export async function sendEmail(options: EmailOptions) {
           connectionTimeout: 10000,
           greetingTimeout: 10000,
           socketTimeout: 15000,
-          tls: {
-            rejectUnauthorized: false,
-          },
         })
-
-        console.log('[EmailConfig] Verifying SMTP connection...')
-        await transporter.verify()
-        console.log('[EmailConfig] SMTP Transporter connection verified successfully!')
 
         const info = await transporter.sendMail({
           from: emailFrom,

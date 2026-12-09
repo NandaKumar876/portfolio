@@ -14,7 +14,6 @@ export async function POST(request: Request) {
 
   try {
     const rawData = await request.json()
-    console.log('[API contact] Received request payload:', JSON.stringify(rawData, null, 2))
 
     const result = ContactSchema.safeParse(rawData)
     if (!result.success) {
@@ -34,23 +33,6 @@ export async function POST(request: Request) {
       createdAt: timestamp,
     }
 
-    // 1. Save submission to database / content store
-    console.log('[API contact] Saving submission to storage with ID:', submissionId)
-    try {
-      await saveContactSubmission(submission)
-      console.log('[API contact] Database record saved successfully. ID:', submissionId)
-    } catch (dbErr: any) {
-      console.error('[API contact] Database save failed:', dbErr)
-      return NextResponse.json(
-        {
-          ok: false,
-          errors: { _global: 'Failed to save contact message. Please try again.' },
-        },
-        { status: 500 }
-      )
-    }
-
-    // 2. Prepare email subject and body template according to specifications
     const formattedSubject = `New Contact Form Submission from ${data.name}`
     const submittedAtFormatted = new Date().toLocaleString('en-US', {
       timeZoneName: 'short',
@@ -127,29 +109,30 @@ export async function POST(request: Request) {
       </div>
     `
 
-    // 3. Attempt email delivery
     try {
       console.log(`[API contact] Initiating email send to admin for submission ID: ${submissionId}`)
-      const emailResult = await sendEmail({
+      await sendEmail({
+        to: 'nandakumarr3030@gmail.com',
         replyTo: data.email,
         subject: formattedSubject,
         text: textBody,
         html: htmlBody,
       })
 
-      console.log(`[API contact] Email notification delivered successfully for ID ${submissionId}:`, emailResult)
-      return NextResponse.json({ ok: true, id: submissionId })
-    } catch (emailErr: any) {
-      console.error(`[API contact] Email delivery FAILED for submission ID ${submissionId}:`)
-      console.error(emailErr?.stack || emailErr)
-
+    } catch (emailErr) {
+      console.error('[API contact] Email delivery failed:', submissionId, emailErr)
       return NextResponse.json({
-        ok: true,
-        id: submissionId,
-        warning: 'Message saved successfully, but admin notification could not be sent.',
-        emailError: emailErr?.message || String(emailErr),
-      })
+        ok: false,
+        errors: { _global: 'Email delivery failed. Please try again or email nandakumarr3030@gmail.com directly.' },
+      }, { status: 502 })
     }
+
+    try {
+      await saveContactSubmission(submission)
+    } catch (dbErr) {
+      console.error('[API contact] Could not archive the emailed submission:', submissionId, dbErr)
+    }
+    return NextResponse.json({ ok: true, id: submissionId })
   } catch (err: any) {
     console.error('[API contact] Unexpected controller error:', err?.stack || err)
     return NextResponse.json(

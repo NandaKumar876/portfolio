@@ -51,8 +51,6 @@ export function ContactForm() {
       message: formData.get('message'),
     }
 
-    console.log('Email payload:', JSON.stringify(payload, null, 2))
-
     try {
       console.log('API called')
       const res = await fetch('/api/contact', {
@@ -66,24 +64,9 @@ export function ContactForm() {
       const data = await res.json()
       console.log('[ContactForm] API response received:', data)
 
-      if (res.ok) {
-        if (data.warning) {
-          // Message saved but email sending failed
-          setState({ ok: true })
-          setToast({
-            type: 'warning',
-            text: data.warning || 'Message saved successfully, but admin notification could not be sent.',
-          })
-          console.warn('[ContactForm] Message saved but email notification failed:', data.emailError)
-        } else {
-          // Success
-          setState({ ok: true })
-          setToast({
-            type: 'success',
-            text: 'Your message has been sent successfully!',
-          })
-          console.log('Email sent successfully')
-        }
+      if (res.ok && data.ok) {
+        setState({ ok: true })
+        setToast({ type: 'success', text: 'Your message has been sent successfully!' })
       } else {
         // Validation or server error
         setState(data)
