@@ -8,6 +8,7 @@ export interface GitHubStats {
 export interface CalendarDay {
   date: string
   contributionCount: number
+  level?: number
 }
 
 export interface CalendarWeek {
@@ -62,7 +63,7 @@ function countStreak(days: CalendarDay[]) {
    subsequent fetch fails.
    ──────────────────────────────────────────────────────────────── */
 let _cachedCalendar: { weeks: CalendarWeek[]; totalContributions?: number; fetchedAt: number } | null = null
-const CALENDAR_CACHE_TTL = 60 * 60 * 1000 // 1 hour
+const CALENDAR_CACHE_TTL = 5 * 60 * 1000 // 5 minutes
 
 /**
  * Scrape contribution data from GitHub's public contribution page.
@@ -79,9 +80,10 @@ async function fetchPublicCalendar(username: string): Promise<{ weeks: CalendarW
       headers: {
         'User-Agent': 'Nanda-Portfolio',
         Accept: 'text/html',
+        'Accept-Language': 'en',
       },
       signal: controller.signal,
-      next: { revalidate: 3600 },
+      next: { revalidate: 300 },
     })
 
     clearTimeout(timeout)
@@ -95,24 +97,27 @@ async function fetchPublicCalendar(username: string): Promise<{ weeks: CalendarW
     // Try to extract the real total from the page header
     // e.g. "388 contributions in the last year"
     let scrapedTotal: number | undefined
-    const totalMatch = html.match(/(\d[\d,]+)\s+contributions?\s+in\s+the\s+last\s+year/i)
+    const totalMatch = html.match(/(\d[\d,]*)\s+contributions?\s+in\s+the\s+last\s+year/i)
     if (totalMatch) {
       scrapedTotal = parseInt(totalMatch[1].replace(/,/g, ''), 10)
       console.debug(`[GitHubCalendar] Scraped total contributions: ${scrapedTotal}`)
     }
 
-    // Parse contribution cells from the HTML.
-    // Each cell looks like: <td ... data-date="2025-07-16" data-level="2" ...>
-    const cellRegex = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"/g
-    const dayMap = new Map<string, number>()
-    let match: RegExpExecArray | null
+    const counts = new Map<string, number>()
+    for (const match of html.matchAll(/<tool-tip\b([^>]*)>\s*(No|[\d,]+)\s+contributions?\s+on\b/gi)) {
+      const target = match[1].match(/\bfor="([^"]+)"/)?.[1]
+      if (target) counts.set(target, match[2].toLowerCase() === 'no' ? 0 : Number(match[2].replace(/,/g, '')))
+    }
 
-    while ((match = cellRegex.exec(html)) !== null) {
-      const date = match[1]
-      const level = parseInt(match[2], 10)
-      // Map level (0-4) to approximate contribution counts for the heatmap visual only
-      const count = level === 0 ? 0 : level === 1 ? 1 : level === 2 ? 4 : level === 3 ? 8 : 12
-      dayMap.set(date, count)
+    const dayMap = new Map<string, CalendarDay>()
+    for (const [cell] of html.matchAll(/<td\b[^>]*>/gi)) {
+      const date = cell.match(/\bdata-date="([\d-]+)"/)?.[1]
+      if (!date) continue
+      const id = cell.match(/\bid="([^"]+)"/)?.[1]
+      const level = cell.match(/\bdata-level="([0-4])"/)?.[1]
+      const contributionCount = id ? counts.get(id) : undefined
+      if (contributionCount === undefined || level === undefined) return null
+      dayMap.set(date, { date, contributionCount, level: Number(level) })
     }
 
     if (dayMap.size === 0) {
@@ -131,7 +136,7 @@ async function fetchPublicCalendar(username: string): Promise<{ weeks: CalendarW
         weeks.push({ contributionDays: currentWeek })
         currentWeek = []
       }
-      currentWeek.push({ date, contributionCount: dayMap.get(date) ?? 0 })
+      currentWeek.push(dayMap.get(date)!)
     }
     if (currentWeek.length > 0) {
       weeks.push({ contributionDays: currentWeek })
@@ -150,10 +155,6 @@ async function fetchPublicCalendar(username: string): Promise<{ weeks: CalendarW
  * Returns exact contribution counts per day + the authoritative total.
  */
 async function fetchGraphQLCalendar(username: string, token: string): Promise<{ weeks: CalendarWeek[]; totalContributions: number } | null> {
-  const to = new Date()
-  const from = new Date()
-  from.setUTCFullYear(from.getUTCFullYear() - 1)
-
   const MAX_RETRIES = 2
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
@@ -170,9 +171,9 @@ async function fetchGraphQLCalendar(username: string, token: string): Promise<{ 
         },
         body: JSON.stringify({
           query: `
-            query($login: String!, $from: DateTime!, $to: DateTime!) {
+            query($login: String!) {
               user(login: $login) {
-                contributionsCollection(from: $from, to: $to) {
+                contributionsCollection {
                   contributionCalendar {
                     totalContributions
                     weeks {
@@ -186,7 +187,7 @@ async function fetchGraphQLCalendar(username: string, token: string): Promise<{ 
               }
             }
           `,
-          variables: { login: username, from: from.toISOString(), to: to.toISOString() },
+          variables: { login: username },
         }),
         signal: controller.signal,
         next: { revalidate: 3600 },
@@ -236,13 +237,6 @@ async function fetchGraphQLCalendar(username: string, token: string): Promise<{ 
   return null
 }
 
-/**
- * Main calendar fetcher — tries multiple sources with caching:
- * 1. In-memory cache (if fresh)
- * 2. GraphQL API (exact counts, needs GITHUB_TOKEN) ← preferred
- * 3. Public GitHub contributions page (approximate, no auth needed)
- * 4. Stale cache (if all else fails)
- */
 async function fetchCalendarData(): Promise<{ weeks: CalendarWeek[]; totalContributions?: number } | null> {
   const token = process.env.GITHUB_TOKEN
   const username = process.env.GITHUB_USERNAME || 'NandaKumar876'
@@ -251,6 +245,13 @@ async function fetchCalendarData(): Promise<{ weeks: CalendarWeek[]; totalContri
   if (_cachedCalendar && Date.now() - _cachedCalendar.fetchedAt < CALENDAR_CACHE_TTL) {
     console.debug('[GitHubCalendar] Returning cached data')
     return { weeks: _cachedCalendar.weeks, totalContributions: _cachedCalendar.totalContributions }
+  }
+
+  // Prefer the calendar visible to visitors on the public profile.
+  const publicResult = await fetchPublicCalendar(username)
+  if (publicResult) {
+    _cachedCalendar = { weeks: publicResult.weeks, totalContributions: publicResult.totalContributions, fetchedAt: Date.now() }
+    return publicResult
   }
 
   // Strategy 1 (preferred): GraphQL API — returns exact contribution counts
@@ -262,13 +263,6 @@ async function fetchCalendarData(): Promise<{ weeks: CalendarWeek[]; totalContri
     }
   } else {
     console.warn('[GitHubCalendar] No GITHUB_TOKEN set — GraphQL unavailable')
-  }
-
-  // Strategy 2: Public scrape (levels are approximate, but total is scraped from header)
-  const publicResult = await fetchPublicCalendar(username)
-  if (publicResult) {
-    _cachedCalendar = { weeks: publicResult.weeks, totalContributions: publicResult.totalContributions, fetchedAt: Date.now() }
-    return publicResult
   }
 
   // Strategy 3: Return stale cache
