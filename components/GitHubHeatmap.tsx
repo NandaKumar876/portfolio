@@ -21,7 +21,7 @@ function cellColor(count: number): string {
 
 function formatLong(dateStr: string) {
   return new Intl.DateTimeFormat('en-IN', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+    timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
   }).format(new Date(dateStr))
 }
 
@@ -77,7 +77,7 @@ function monthLabelPositions(weeks: CalendarWeek[]) {
   weeks.forEach((week, idx) => {
     const first = week.contributionDays[0]
     if (!first) return
-    const m = new Date(first.date).getMonth()
+    const m = new Date(first.date).getUTCMonth()
     if (m !== lastMonth) {
       out.push({ idx, label: MONTHS[m] })
       lastMonth = m
@@ -128,7 +128,7 @@ export function GitHubHeatmap({ weeks, totalContributions }: Props) {
           <h3 className="heatmap-title">GitHub Activity</h3>
           <span className="heatmap-sub">
             {totalContributions.toLocaleString()} contributions in the last year
-            {lastActive && <> · last commit {relativeFromNow(lastActive)}</>}
+            {lastActive && <> · last contribution {relativeFromNow(lastActive)}</>}
           </span>
         </div>
         <div className="heatmap-stats">
@@ -182,7 +182,7 @@ export function GitHubHeatmap({ weeks, totalContributions }: Props) {
                     <div
                       key={di}
                       className="heatmap-cell"
-                      style={{ background: cellColor(day.contributionCount) }}
+                      style={{ background: day.level === undefined ? cellColor(day.contributionCount) : `var(--hm-${day.level})` }}
                       role="img"
                       aria-label={`${day.contributionCount} contribution${day.contributionCount !== 1 ? 's' : ''} on ${formatLong(day.date)}`}
                       title={`${day.contributionCount} contribution${day.contributionCount !== 1 ? 's' : ''} · ${formatLong(day.date)}`}
