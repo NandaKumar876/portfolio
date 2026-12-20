@@ -18,6 +18,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
     "@tiptap/extension-image": "^3.35.3",
     "@tiptap/extension-table": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
