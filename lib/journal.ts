@@ -79,7 +79,7 @@ const node: z.ZodType<JSONContent> = z.lazy(() =>
           src: z.string().max(180).optional(),
           alt: short.nullish(),
           title: short.nullish(),
-          align: z.enum(['left', 'center', 'right']).optional(),
+          align: z.enum(['left', 'center', 'right']).nullish(),
           width: z.number().int().min(15).max(100).nullish(),
           start: z.number().int().min(1).max(99999).optional(),
           colspan: z.number().int().min(1).max(50).optional(),
