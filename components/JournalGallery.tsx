@@ -15,6 +15,7 @@ type Frame = {
 }
 export function Gallery({ items, preview = false }: { items: Frame[]; preview?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const [open, show] = useState(false)
   const start = useRef(0)
   const [index, set] = useState(0)
   const active = items[index] || items[0]
@@ -29,6 +30,7 @@ export function Gallery({ items, preview = false }: { items: Frame[]; preview?: 
           <button
             type="button"
             onClick={() => {
+              show(true)
               set(i)
               ref.current?.showModal()
             }}
@@ -60,6 +62,7 @@ export function Gallery({ items, preview = false }: { items: Frame[]; preview?: 
       ))}
       <dialog
         ref={ref}
+        onClose={() => show(false)}
         aria-label="Image viewer"
         className="j-viewer"
         onKeyDown={(e) => {
@@ -90,7 +93,7 @@ export function Gallery({ items, preview = false }: { items: Frame[]; preview?: 
           )}
           <button onClick={() => ref.current?.close()}>Close ×</button>
         </div>
-        {ref && <Image src={active.src} alt={active.alt} width={2000} height={1400} unoptimized />}
+        {open && <Image src={active.src} alt={active.alt} width={2000} height={1400} unoptimized />}
         <p>
           {active.title} {active.caption || active.alt}
         </p>
