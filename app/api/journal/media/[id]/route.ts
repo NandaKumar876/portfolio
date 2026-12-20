@@ -1,16 +1,14 @@
 import { NextRequest } from 'next/server'
 import { isAdminRequest } from '@/lib/admin-auth'
-import { read, database, prefix } from '@/lib/journal-store'
-import { visible, mediaPath } from '@/lib/journal'
+import { read, database, prefix, published } from '@/lib/journal-store'
+import { mediaPath } from '@/lib/journal'
 export async function GET(req: NextRequest) {
   const path = req.nextUrl.pathname
   if (!mediaPath.safeParse(path).success) return new Response(null, { status: 404 })
   try {
-    const { db } = await read()
-    const live =
-      visible(db).some((p) => p.images.includes(path)) ||
-      db.photos.some((p) => p.published && p.src === path)
-    if (!db.media.includes(path) || (!live && !(await isAdminRequest(req))))
+    const { posts, photos } = await published()
+    const live = posts.some((p) => p.images.includes(path)) || photos.some((p) => p.src === path)
+    if (!live && (!(await isAdminRequest(req)) || !(await read()).db.media.includes(path)))
       return new Response(null, { status: 404 })
     const bytes = await (await database()).getBuffer(prefix + path)
     return bytes
