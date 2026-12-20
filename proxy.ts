@@ -9,10 +9,10 @@ const LOGOUT_API_PATH = '/api/admin/logout'
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const secret = process.env.ADMIN_SESSION_SECRET || 'nanda-admin-session-secret'
+  const secret = process.env.ADMIN_SESSION_SECRET
 
   const token    = request.cookies.get(SESSION_COOKIE)?.value
-  const isAuthed = token ? await verifyAdminSessionToken(token, secret) : false
+  const isAuthed = token && secret ? await verifyAdminSessionToken(token, secret) : false
 
   // Allow the login page through (redirect away if already authed)
   if (pathname === LOGIN_PATH) {
