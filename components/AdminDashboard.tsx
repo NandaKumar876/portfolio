@@ -1,5 +1,8 @@
 'use client'
 
+import dynamic from 'next/dynamic'
+const JournalAdmin = dynamic(() => import('./JournalAdmin'), { ssr: false })
+
 import { useState, useRef, type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction } from 'react'
 import { LiquidGlass } from './LiquidGlass'
 import type { Certificate, PortfolioData, ProfileUpdateInput, ResumeAsset, ExperienceItem, EducationItem } from '@/lib/portfolio'
@@ -10,7 +13,7 @@ type AdminDashboardProps = {
   initialProjects: AdminProject[]
 }
 
-type TabKey = 'overview' | 'projects' | 'profile' | 'resume' | 'certificates' | 'timeline'
+type TabKey = 'journal' | 'overview' | 'projects' | 'profile' | 'resume' | 'certificates' | 'timeline'
 
 function toProfileForm(profile: PortfolioData['profile']): ProfileUpdateInput {
   return {
@@ -354,6 +357,7 @@ export function AdminDashboard({ initialContent, initialProjects }: AdminDashboa
   const tabs: { key: TabKey; label: string; count?: number }[] = [
     { key: 'overview',     label: 'Overview' },
     { key: 'projects',     label: 'Projects',     count: projects.length },
+    { key: 'journal', label: 'Journal' },
     { key: 'profile',      label: 'Profile' },
     { key: 'resume',       label: 'Resume' },
     { key: 'certificates', label: 'Certificates', count: certificates.length },
@@ -385,7 +389,9 @@ export function AdminDashboard({ initialContent, initialProjects }: AdminDashboa
             role="tab"
             aria-selected={tab === t.key}
             className={`admin-tab${tab === t.key ? ' admin-tab--active' : ''}`}
-            onClick={() => setTab(t.key)}
+            onClick={() => {
+              if (tab !== 'journal' || !document.querySelector('[data-journal-dirty="true"]') || confirm('Discard unsaved changes?')) setTab(t.key)
+            }}
           >
             {t.label}
             {t.count !== undefined && <span className="admin-tab-count">{t.count}</span>}
@@ -394,6 +400,8 @@ export function AdminDashboard({ initialContent, initialProjects }: AdminDashboa
       </div>
 
       {/* ── OVERVIEW ── */}
+      {tab === 'journal' && <JournalAdmin projects={projects} />}
+
       {tab === 'overview' && (
         <div className="admin-stats">
           <LiquidGlass className="admin-stat" interactive>
