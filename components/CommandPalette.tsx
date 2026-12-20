@@ -82,10 +82,30 @@ export function CommandPalette({ projects = [] }: { projects?: ProjectLite[] }) 
   const [selected, setSelected] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const [stories, setStories] = useState<CommandItem[]>([])
+  useEffect(() => {
+    setStories([])
+    if (!open || !query.trim()) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/journal?q=' + encodeURIComponent(query.trim()), { signal: controller.signal })
+        if (!response.ok) return
+        const rows: { title: string; slug: string; excerpt: string }[] = await response.json()
+        if (!controller.signal.aborted) setStories(rows.map(row => ({
+          group: 'Journal', icon: 'resume', id: 'story:' + row.slug,
+          href: '/blog/' + row.slug, title: row.title, subtitle: row.excerpt.slice(0, 90),
+        })))
+      } catch { /* Keep local commands available offline. */ }
+    }, 240)
+    return () => { controller.abort(); clearTimeout(timer) }
+  }, [open, query])
+
   const allItems = useMemo<CommandItem[]>(() => {
     const pages: CommandItem[] = [
       { id: 'p:home',     group: 'Pages', title: 'Home',         subtitle: 'Hero, contributions, intro', href: '/',             icon: 'home' },
       { id: 'p:work',     group: 'Pages', title: 'Work',         subtitle: 'Selected projects',          href: '/work',         icon: 'work' },
+      { id: 'p:journal',  group: 'Pages', title: 'Journal',      subtitle: 'Between Commits', href: '/blog', icon: 'resume', keywords: 'blog writing articles' },
       { id: 'p:about',    group: 'Pages', title: 'About',        subtitle: 'Background, stack, timeline',href: '/about',        icon: 'about' },
       { id: 'p:services', group: 'Pages', title: 'Services',     subtitle: 'What I offer',               href: '/services',     icon: 'services' },
       { id: 'p:certs',    group: 'Pages', title: 'Certificates', subtitle: 'Credentials & proofs',       href: '/certificates', icon: 'certs' },
@@ -98,7 +118,7 @@ export function CommandPalette({ projects = [] }: { projects?: ProjectLite[] }) 
         action: () => {
           const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
           document.documentElement.setAttribute('data-theme', cur)
-          try { localStorage.setItem('theme', cur) } catch {}
+          try { localStorage.setItem('graphite-theme', cur) } catch {}
         } },
       { id: 'a:keys',     group: 'Actions', title: 'Keyboard Shortcuts', subtitle: 'Press ? to open',  icon: 'theme', keywords: 'keyboard shortcuts hotkeys help ?',
         action: () => {
@@ -127,8 +147,8 @@ export function CommandPalette({ projects = [] }: { projects?: ProjectLite[] }) 
     return allItems.filter(item => {
       const haystack = `${item.title} ${item.subtitle ?? ''} ${item.keywords ?? ''} ${item.group}`.toLowerCase()
       return haystack.includes(q)
-    })
-  }, [query, allItems])
+    }).concat(stories)
+  }, [query, allItems, stories])
 
   const grouped = useMemo(() => {
     const map = new Map<string, CommandItem[]>()
