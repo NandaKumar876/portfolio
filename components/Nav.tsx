@@ -9,6 +9,7 @@ import { ThemeToggle } from './ThemeToggle'
 const LINKS: { href: Route; label: string }[] = [
   { href: '/',         label: 'Home' },
   { href: '/work',     label: 'Work' },
+  { href: '/blog',     label: 'Journal' },
   { href: '/about',    label: 'About' },
   { href: '/services', label: 'Services' },
   { href: '/contact',  label: 'Contact' },
@@ -35,6 +36,7 @@ export function Nav() {
           <Link
             key={href}
             href={href}
+            aria-current={path === href || (href !== '/' && path.startsWith(href + '/')) ? 'page' : undefined}
             className={`nav-link${path === href || (href !== '/' && path.startsWith(href)) ? ' nav-link--active' : ''}`}
           >
             {label}
