@@ -73,8 +73,8 @@ export default function Composer({ initial, change, upload, media }: Props) {
     onSelectionUpdate: ({ editor }) => set(editor.isActive('image')),
     editorProps: {
       attributes: { 'aria-label': 'Article content', role: 'textbox', 'aria-multiline': 'true' },
-      handleKeyDown: (_, e) => {
-        if (e.key === '/' && !e.ctrlKey && !e.metaKey && _.state.selection.$from.parentOffset === 0) {
+      handleKeyDown: (view, e) => {
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && view.state.selection.$from.parentOffset === 0 && !view.state.selection.$from.parent.type.spec.code) {
           menu(true)
           return true
         }
@@ -100,7 +100,10 @@ export default function Composer({ initial, change, upload, media }: Props) {
     editor
       .chain()
       .focus()
-      .insertContent(nodes.length > 1 ? { type: 'gallery', content: nodes } : nodes[0])
+      .insertContent([
+        nodes.length > 1 ? { type: 'gallery', content: nodes } : nodes[0],
+        { type: 'paragraph' },
+      ])
       .run()
     show(false)
     pick([])
