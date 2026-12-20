@@ -16,9 +16,9 @@ export const mutation = z.discriminatedUnion('action', [
     action: z.enum(['archive', 'delete', 'unpublish', 'removePhoto', 'cancel']),
     id: z.string().uuid(),
   }),
-  z.object({ action: 'categories', names: z.array(z.string().trim().min(1).max(80)).max(50) }),
-  z.object({ action: 'photo', photo: photoSchema }),
-  z.object({ action: 'removeMedia', src: z.string().max(100) }),
+  z.object({ action: z.literal('categories'), names: z.array(z.string().trim().min(1).max(80)).max(50) }),
+  z.object({ action: z.literal('photo'), photo: photoSchema }),
+  z.object({ action: z.literal('removeMedia'), src: z.string().max(100) }),
 ])
 export class Invalid extends Error {}
 function check(value: unknown, message: string): asserts value {
