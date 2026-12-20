@@ -185,7 +185,10 @@ export function blank(): Fields {
     publishedAt: '',
   }
 }
-export function visible(db: Library, now = Date.now()) {
+export type Releases = Pick<Library, 'categories' | 'photos'> & {
+  entries: Pick<Entry, 'archived' | 'live' | 'scheduled'>[]
+}
+export function visible(db: Pick<Releases, 'entries'>, now = Date.now()) {
   const posts = db.entries
     .flatMap((e) =>
       e.archived
@@ -193,7 +196,7 @@ export function visible(db: Library, now = Date.now()) {
         : [e.scheduled && Date.parse(e.scheduled.publishedAt) <= now ? e.scheduled : e.live],
     )
     .filter((p): p is Story => !!p && Date.parse(p.publishedAt) <= now)
-  return posts.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  return posts.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
 }
 export function snapshots(e: Entry) {
   return [e.draft, ...e.history, ...(e.live ? [e.live] : []), ...(e.scheduled ? [e.scheduled] : [])]
