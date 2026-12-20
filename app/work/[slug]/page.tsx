@@ -3,6 +3,11 @@ import type { Metadata }  from 'next'
 import { getProjects, getProjectBySlug } from '@/lib/projects'
 import { LiquidGlass }    from '@/components/LiquidGlass'
 
+import { JournalRows } from '@/components/JournalRows'
+import { optionalPosts } from '@/lib/journal-store'
+
+export const dynamic = 'force-dynamic'
+
 interface Props { params: Promise<{ slug: string }> }
 
 export async function generateStaticParams() {
@@ -20,6 +25,7 @@ export default async function ProjectDetail({ params }: Props) {
   const { slug } = await params
   const p = await getProjectBySlug(slug)
   if (!p) notFound()
+  const posts = (await optionalPosts()).filter(story => story.projects.includes(p.id))
 
   return (
     <section className="page">
@@ -64,6 +70,12 @@ export default async function ProjectDetail({ params }: Props) {
             ))}
           </div>
         </>
+      )}
+      {posts.length > 0 && (
+        <section className="home-section">
+          <h2 className="sec-head-title">Behind the <em>Build.</em></h2>
+          <JournalRows posts={posts} />
+        </section>
       )}
     </section>
   )
