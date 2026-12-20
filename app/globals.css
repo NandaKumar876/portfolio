@@ -338,6 +338,18 @@ html[data-theme='dark'] .lg::before { opacity: .45; }
   transition: color 0.2s, background 0.2s;
 }
 .nav-link:hover { color: var(--ink); }
+
+/* Six destinations share the original floating navigation. */
+@media (max-width: 680px) {
+  html .nav .nav-link { font-size: clamp(9px, 2.55vw, 12px); padding-inline: clamp(3px, 1.25vw, 8px); letter-spacing: 0; }
+  html .nav .nav-links { gap: 0; }
+  html .nav { max-width: calc(100vw - 14px); }
+}
+.journal-meta { color: var(--ink-muted); font: 12px/1.7 var(--fm); overflow-wrap: anywhere; }
+.journal-thumb { float: right; width: clamp(64px, 12vw, 112px); height: auto; aspect-ratio: 4/3; object-fit: cover; margin: 0 0 12px 15px; border-radius: var(--r-sm); }
+.journal-row .home-work-row-body { min-width: 0; overflow-wrap: anywhere; }
+.journal-row .journal-meta { margin-top: 10px; }
+html #journal .sec-head-title em { font-style: italic; }
 .nav-link--active {
   color: var(--ink-strong);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
