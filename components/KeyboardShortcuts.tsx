@@ -18,6 +18,7 @@ const SHORTCUTS: Shortcut[] = [
   { group: 'Actions',    keys: ['Esc'],    label: 'Close overlays' },
   { group: 'Navigation', keys: ['G', 'H'], label: 'Go to Home' },
   { group: 'Navigation', keys: ['G', 'W'], label: 'Go to Work' },
+  { group: 'Navigation', keys: ['G', 'J'], label: 'Go to Journal' },
   { group: 'Navigation', keys: ['G', 'A'], label: 'Go to About' },
   { group: 'Navigation', keys: ['G', 'S'], label: 'Go to Services' },
   { group: 'Navigation', keys: ['G', 'C'], label: 'Go to Contact' },
@@ -26,6 +27,7 @@ const SHORTCUTS: Shortcut[] = [
 const GO_MAP: Record<string, string> = {
   h: '/',
   w: '/work',
+  j: '/blog',
   a: '/about',
   s: '/services',
   c: '/contact',
@@ -47,7 +49,7 @@ function readTheme(): Theme {
 function toggleTheme() {
   const next: Theme = readTheme() === 'dark' ? 'light' : 'dark'
   document.documentElement.setAttribute('data-theme', next)
-  try { localStorage.setItem('theme', next) } catch {}
+  try { localStorage.setItem('graphite-theme', next) } catch {}
 }
 
 export function KeyboardShortcuts() {
@@ -132,7 +134,7 @@ export function KeyboardShortcuts() {
       {pendingG && (
         <div className="kbd-pending" role="status" aria-live="polite">
           <kbd className="kbd-pending-key">g</kbd>
-          <span className="kbd-pending-text">then h / w / a / s / c</span>
+          <span className="kbd-pending-text">then h / w / j / a / s / c</span>
         </div>
       )}
 
