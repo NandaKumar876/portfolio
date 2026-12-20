@@ -9,7 +9,6 @@ import {
   type Library,
   type Metrics,
   type Photo,
-  type Story,
   type Entry,
 } from '@/lib/journal'
 import JournalEditor from './JournalEditor'
@@ -287,7 +286,7 @@ export default function JournalAdmin({ projects }: { projects: AdminProject[] })
     <section className="admin-card ja">
       {current ? (
         <JournalEditor
-          {...current}
+          post={current.post}
           initialKey={current.key}
           db={db}
           write={write}
