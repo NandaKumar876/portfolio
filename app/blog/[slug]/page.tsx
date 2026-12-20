@@ -29,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       url,
       images: [image(p)],
       publishedTime: p.publishedAt,
-      modifiedTime: p.updated,
+      modifiedTime: p.updated > p.publishedAt ? p.updated : p.publishedAt,
       authors: ['Nanda Kumar R'],
       tags: p.tags,
     },
