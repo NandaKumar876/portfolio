@@ -1,0 +1,373 @@
+.journal {
+  overflow-wrap: anywhere;
+}
+.journal .work-hero {
+  margin-bottom: 34px;
+}
+.journal .work-hero-title em,
+.journal .sec-head-title em,
+.j-prose em {
+  font-style: italic;
+}
+.journal button {
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+}
+.journal button:hover,
+.j-share a:hover,
+.j-toc a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.j-line,
+.j-share,
+.j-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.j-line {
+  justify-content: space-between;
+  margin: 22px 0;
+}
+.j-line > * {
+  min-width: 0;
+}
+.journal .j-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 5px 2px 12px;
+  margin-bottom: 24px;
+  scrollbar-width: thin;
+}
+.j-search {
+  display: flex;
+  border-bottom: 1px solid var(--line-strong);
+  max-width: 100%;
+  padding: 8px 0;
+}
+.j-search input {
+  min-width: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  border: none;
+}
+.j-search button {
+  padding: 0 10px;
+}
+.j-grid,
+.j-lead:has(img) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.j-card {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  color: inherit;
+}
+.j-card .work-entry-title {
+  margin: 10px 0;
+  font: 500 clamp(28px, 3vw, 40px)/1.12 var(--fd);
+  transition: color 0.25s;
+}
+.j-lead {
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 36px;
+  align-items: center;
+}
+.j-lead:has(img) {
+  grid-template-columns: 1.16fr 1fr;
+}
+.j-lead .work-entry-title {
+  font-size: clamp(34px, 4vw, 52px);
+}
+.j-card:hover .work-entry-title {
+  color: var(--ink-soft);
+}
+.j-landscape,
+.j-skeleton {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16/10;
+  border-radius: var(--r-md);
+  background: var(--bg-soft);
+  margin-bottom: 18px;
+}
+.j-skeleton {
+  aspect-ratio: 5;
+  margin-top: 28px;
+}
+.j-landscape img {
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.j-card:hover img {
+  transform: scale(1.035);
+}
+.j-card:hover .work-entry-cta span {
+  transform: translateX(5px);
+}
+.j-header {
+  max-width: 800px;
+  margin: 0 auto 36px;
+}
+.j-header > .journal-meta {
+  margin: 38px 0 15px;
+}
+.j-by {
+  margin-top: 28px;
+  font-size: 15px;
+  flex-wrap: nowrap;
+}
+.j-by img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.j-body {
+  position: relative;
+  max-width: 710px;
+  margin: 46px auto;
+}
+.j-prose {
+  font: 400 clamp(17px, 1.4vw, 19px)/1.82 var(--f);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.j-prose p,
+.j-prose ul,
+.j-prose ol,
+.j-prose figure,
+.j-prose iframe,
+.j-prose hr,
+.j-prose blockquote,
+.j-callout,
+.j-code,
+.j-table {
+  margin: 1.35em 0;
+}
+.j-prose li p,
+.j-prose td p,
+.j-prose th p {
+  margin: 0;
+}
+.j-prose ul,
+.j-prose ol {
+  padding-left: 1.6em;
+}
+.j-prose :is(h2, h3, h4) {
+  scroll-margin-top: 110px;
+  font: 500 2em/1.2 var(--fd);
+  margin: 1.6em 0 0.5em;
+  color: var(--ink-strong);
+}
+.j-prose h3 {
+  font-size: 1.6em;
+}
+.j-prose h4 {
+  font-size: 1.35em;
+}
+.j-prose p a,
+.j-prose li a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.j-prose blockquote {
+  font: italic 1.4em/1.5 var(--fd);
+  padding-left: 1em;
+  border-left: 2px solid var(--line-strong);
+}
+.j-prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.j-callout,
+.j-code,
+.j-prose pre,
+.j-prose code {
+  background: var(--bg-soft);
+  border-radius: var(--r-sm);
+  padding: 2px 5px;
+}
+.j-callout,
+.j-code {
+  padding: 6px 18px;
+}
+.j-code .j-line,
+.j-share,
+.j-mobile-toc,
+.j-toc {
+  font: 13px/1.65 var(--fm);
+  color: var(--ink-muted);
+}
+.j-prose pre,
+.j-table {
+  overflow: auto;
+  max-width: 100%;
+  padding-bottom: 16px;
+}
+.j-prose code {
+  font: 0.88em/1.7 var(--fm);
+}
+.j-prose pre code {
+  padding: 0;
+}
+.hljs-keyword,
+.hljs-title,
+.hljs-built_in {
+  color: var(--ink-strong);
+  font-weight: 700;
+}
+.hljs-comment,
+.hljs-string {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+.j-prose table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.j-prose :is(td, th) {
+  min-width: 120px;
+  border: 1px solid var(--line-strong);
+  padding: 10px;
+  text-align: left;
+}
+.j-prose iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 0;
+}
+.j-toc {
+  display: none;
+}
+.j-toc a,
+.j-mobile-toc a,
+.j-project {
+  display: block;
+  margin: 14px 0;
+}
+.j-mobile-toc summary {
+  cursor: pointer;
+}
+.j-share,
+.j-project,
+.j-moments {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding: 28px 0;
+  margin-top: 42px;
+}
+.j-share {
+  display: flex;
+  gap: 22px;
+}
+.j-moments > div {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.j-moments img {
+  width: calc((100% - 20px) / 3);
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+.j-gallery {
+  columns: 2;
+  column-gap: 24px;
+}
+.journal figure {
+  break-inside: avoid;
+  margin: 0 0 26px;
+}
+.journal figure button,
+.journal figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--r-sm);
+  cursor: zoom-in;
+  transition: opacity 0.25s;
+}
+.journal figure button:hover {
+  opacity: 0.9;
+}
+.journal figcaption {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+.j-viewer {
+  margin: auto;
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 20px;
+  text-align: center;
+  border: 0;
+}
+.j-viewer img {
+  width: 100%;
+  height: 72dvh;
+  object-fit: contain;
+}
+body:has(.j-viewer[open]) {
+  overflow: hidden;
+}
+@media (min-width: 1280px) {
+  .j-mobile-toc {
+    display: none;
+  }
+  .j-toc {
+    display: block;
+    position: sticky;
+    float: left;
+    top: 110px;
+    width: 180px;
+    margin-left: -222px;
+    max-height: 70vh;
+    overflow: auto;
+  }
+}
+@media (max-width: 720px) {
+  .j-grid,
+  .j-lead:has(img) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .j-gallery {
+    columns: 1;
+  }
+  .j-header .work-hero-title {
+    font-size: clamp(35px, 8vw, 52px);
+  }
+  .j-body {
+    margin-top: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.journal) {
+    scroll-behavior: auto;
+  }
+  .journal * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .j-card:hover img {
+    transform: none;
+  }
+}
