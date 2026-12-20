@@ -1,0 +1,206 @@
+.ja,
+.ja .admin-form,
+.ja-compose,
+.ja-fields > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ja {
+  display: grid;
+  gap: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.ja h2,
+.ja h3 {
+  font-family: var(--fd);
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.ja h3 {
+  font-size: 26px;
+}
+.ja label,
+.ja legend {
+  display: block;
+  text-transform: capitalize;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.ja fieldset {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  min-width: 0;
+}
+.ja :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font: 16px var(--f);
+  background: var(--bg-soft);
+  color: var(--ink);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  margin: 6px 0;
+}
+.ja button {
+  cursor: pointer;
+  font: 13px var(--f);
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  background: var(--glass-tint);
+  color: var(--ink);
+  border-radius: var(--r-sm);
+}
+.ja button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ja button:hover,
+.ja button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--line-soft);
+}
+.ja-row,
+.ja-media {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ja .ja-row :is(input[type='search'], select) {
+  width: auto;
+  max-width: 100%;
+  flex: 1;
+}
+.ja-media {
+  max-height: 218px;
+  overflow: auto;
+}
+.ja-media img {
+  width: 72px;
+  height: 58px;
+  object-fit: cover;
+}
+.ja-entry {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.ja-entry p {
+  margin-bottom: 12px;
+}
+.ja-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.ja-full {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  background: var(--bg);
+  overflow: auto;
+  padding: 24px max(16px, calc((100vw - 1040px) / 2));
+  border-radius: 0;
+}
+.ja-preview {
+  border: 1px solid var(--line);
+  height: 76vh;
+  max-width: 100%;
+  margin: auto;
+}
+.ja-save,
+.ja-tools {
+  position: sticky;
+  top: 74px;
+  z-index: 4;
+  background: var(--bg);
+  padding: 8px 0;
+}
+.ja-save {
+  z-index: 5;
+}
+.ja-full .ja-save {
+  top: 0;
+}
+.ja-tools {
+  top: 170px;
+  max-height: 24vh;
+  overflow: auto;
+}
+.ja-tools button {
+  padding: 5px 8px;
+}
+.ja-tools.ja-popup {
+  position: fixed;
+  inset: 32% 15% auto;
+  z-index: 900;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+  max-height: 48vh;
+}
+.ja .tiptap {
+  min-height: 340px;
+  padding: 24px 12px;
+  font: 17px/1.7 var(--f);
+  color: var(--ink);
+  border-block: 1px solid var(--line);
+}
+.ja .tiptap :is(p, ul, ol, h2, h3, h4, blockquote, pre, aside) {
+  margin: 0.75em 0;
+}
+.ja .tiptap :is(ul, ol) {
+  padding-left: 28px;
+}
+.ja .tiptap :is(blockquote, aside, pre) {
+  padding: 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--bg-soft);
+  overflow: auto;
+}
+.ja .tiptap em {
+  font-style: italic;
+}
+.ja .tiptap img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.ja .ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+}
+.ja .tiptap table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+}
+.ja .tiptap :is(td, th) {
+  border: 1px solid var(--line-strong);
+  padding: 8px;
+}
+@media (max-width: 760px) {
+  .ja-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ja .ja-save {
+    position: static;
+  }
+  .ja-tools {
+    top: 58px;
+  }
+  .ja {
+    padding: 12px;
+  }
+  .ja-tools.ja-popup {
+    inset: 18% 6% auto;
+  }
+  .ja .tiptap {
+    padding: 10px 4px;
+  }
+}
