@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { JSONContent } from '@tiptap/react'
 import {
   counts,
   fields,
@@ -20,6 +21,10 @@ export const mutation = z.discriminatedUnion('action', [
   z.object({ action: z.literal('photo'), photo: photoSchema }),
   z.object({ action: z.literal('removeMedia'), src: z.string().max(100) }),
 ])
+function embeddedImages(node: JSONContent): string[] {
+  if (node.type === 'image') return [node.attrs!.src]
+  return node.content?.flatMap(embeddedImages) ?? []
+}
 export class Invalid extends Error {}
 function check(value: unknown, message: string): asserts value {
   if (!value) throw new Invalid(message)
@@ -44,15 +49,9 @@ export function update(db: Library, m: z.infer<typeof mutation>, now = new Date(
       p.categories.every((c) => db.categories.includes(c)),
       'Select an existing category',
     )
-    const images = [
-      ...new Set(
-        [
-          p.cover,
-          p.ogImage,
-          ...(JSON.stringify(content).match(/\/api\/journal\/media\/[a-f0-9-]{36}/g) ?? []),
-        ].filter(Boolean),
-      ),
-    ]
+    const embedded = embeddedImages(content)
+    const images = [...new Set([p.cover, p.ogImage, ...embedded].filter(Boolean))]
+    if (p.publishedAt) p.publishedAt = new Date(p.publishedAt).toISOString()
     check(
       images.every((src) => db.media.includes(src)),
       'Unknown image',
@@ -63,7 +62,7 @@ export function update(db: Library, m: z.infer<typeof mutation>, now = new Date(
           p.excerpt.trim() &&
           p.categories.length &&
           (!p.cover || p.alt.trim()) &&
-          (counts(content).words || images.length > Number(!!p.cover) + Number(!!p.ogImage)),
+          (counts(content).words || embedded.length || content.content?.some((n) => n.type === 'video')),
         'Add a title, excerpt, category, body and cover alt text',
       )
       check(
