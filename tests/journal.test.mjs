@@ -71,3 +71,14 @@ test('media retained by an older revision cannot be deleted', () => {
   update(db, { action: 'removeMedia', src })
   assert.equal(db.media.length, 0)
 })
+test('table cells allow unset alignment and prose does not grant image access', () => {
+  const db = emptyLibrary()
+  const src = '/api/journal/media/' + crypto.randomUUID()
+  db.media.push(src)
+  const paragraph = { type: 'paragraph', content: [{ type: 'text', text: src }] }
+  const cell = { type: 'tableCell', attrs: { align: null }, content: [paragraph] }
+  const table = { type: 'table', content: [{ type: 'tableRow', content: [cell] }] }
+  const input = { action: 'publish', post: article(), content: { type: 'doc', content: [table] } }
+  update(db, mutation.parse(input), now)
+  assert.deepEqual(visible(db, Date.parse(now))[0].images, [])
+})
