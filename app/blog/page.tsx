@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
+import JournalLoading from '@/components/JournalLoading'
 import Image from 'next/image'
 import { dateLabel, slugify, origin, type Story } from '@/lib/journal'
 import { read, published, search } from '@/lib/journal-store'
@@ -61,7 +63,11 @@ function Card({ post: p, lead, preview }: { post: Story; lead?: boolean; preview
     </Link>
   )
 }
-export default async function Journal({ searchParams }: Props) {
+export default function Journal(props: Props) {
+  return <Suspense fallback={<JournalLoading />}><Collection {...props} /></Suspense>
+}
+
+async function Collection({ searchParams }: Props) {
   const params = await searchParams
   const preview =
     process.env.NODE_ENV === 'development' && params.preview === '1' && (await canPreview())
