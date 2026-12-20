@@ -7,14 +7,15 @@ export async function POST(request: NextRequest) {
   const formData = await request.formData()
   const username = String(formData.get('username') ?? '')
   const password = String(formData.get('password') ?? '')
-  const expectedUser = process.env.ADMIN_USERNAME || 'admin'
-  const expectedPassword = process.env.ADMIN_PASSWORD || 'admin'
+  const expectedUser = process.env.ADMIN_USERNAME
+  const expectedPassword = process.env.ADMIN_PASSWORD
 
-  if (username !== expectedUser || password !== expectedPassword) {
+  if (!expectedUser || !expectedPassword || username !== expectedUser || password !== expectedPassword) {
     return NextResponse.redirect(new URL('/dashboard-nanda7/login?error=1', request.url), 303)
   }
 
-  const secret = process.env.ADMIN_SESSION_SECRET || 'nanda-admin-session-secret'
+  const secret = process.env.ADMIN_SESSION_SECRET
+  if (!secret) return new NextResponse(null, { status: 503 })
   const token = await createAdminSessionToken(secret)
   const nextPath = String(request.nextUrl.searchParams.get('next') ?? '/dashboard-nanda7')
   const safeNext = nextPath.startsWith('/dashboard-nanda7') ? nextPath : '/dashboard-nanda7'
