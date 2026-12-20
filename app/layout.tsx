@@ -8,7 +8,7 @@ import { ScrollMotion } from '@/components/ScrollMotion'
 import '@/app/globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nandakumar.xyz'),
+  metadataBase: new URL('https://www.nandakumar.dev'),
   title: {
     default: 'Nanda — Developer',
     template: '%s — Nanda',
