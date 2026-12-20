@@ -229,9 +229,19 @@ export default function JournalAdmin({ projects }: { projects: AdminProject[] })
         e.returnValue = true
       }
     }
+    function guardLink(event: MouseEvent) {
+      const link = event.target instanceof Element && event.target.closest('a')
+      if (link && link.target !== '_blank' && !event.ctrlKey && !event.metaKey &&
+          document.querySelector('[data-journal-dirty="true"]') && !confirm('Discard unsaved changes?')) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    }
+    document.addEventListener('click', guardLink, true)
     window.addEventListener('beforeunload', guard)
     return () => {
       controller.abort()
+      document.removeEventListener('click', guardLink, true)
       window.removeEventListener('beforeunload', guard)
     }
   }, [])
@@ -247,7 +257,9 @@ export default function JournalAdmin({ projects }: { projects: AdminProject[] })
         },
         body: file ? payload : JSON.stringify(payload),
       })
-      const data = await r.json()
+      const data = await r.json().catch(() => {
+        throw Error(r.status === 413 ? 'Maximum upload is 4 MB' : 'Save failed. Check your session.')
+      })
       if (!r.ok) throw Error(data.error || 'Save failed')
       version.current = data.db.version
       set(data.db)
