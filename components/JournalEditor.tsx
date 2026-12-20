@@ -31,6 +31,7 @@ export default function JournalEditor({ post, initialKey, db, projects, write, c
   const [dirty, mark] = useState(false),
     [manual, custom] = useState(!!initialKey)
   const edits = useRef(0)
+  const lastAttempt = useRef(-1)
   const entry = db.entries.find((e) => e.draft.id === post.id)
   function changed() {
     edits.current++
@@ -51,6 +52,7 @@ export default function JournalEditor({ post, initialKey, db, projects, write, c
   async function save(action = 'save', mode = '') {
     if (!content || busy) return
     const at = edits.current
+    lastAttempt.current = at
     lock(true)
     try {
       const result = await write({
@@ -65,6 +67,7 @@ export default function JournalEditor({ post, initialKey, db, projects, write, c
             .filter(Boolean),
         },
       })
+      if (action !== 'save') custom(true)
       if (edits.current === at) {
         mark(false)
         if (action === 'publish') set(result.db.entries.find((e) => e.draft.id === p.id)!.draft)
@@ -80,7 +83,7 @@ export default function JournalEditor({ post, initialKey, db, projects, write, c
     }
   }
   useEffect(() => {
-    const timer = dirty && !busy ? setTimeout(() => save(), 2500) : undefined
+    const timer = dirty && !busy && edits.current !== lastAttempt.current ? setTimeout(() => save(), 2500) : undefined
     function key(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault()
@@ -271,9 +274,9 @@ export default function JournalEditor({ post, initialKey, db, projects, write, c
         <span>
           {entry?.archived
             ? 'Archived'
-            : entry?.scheduled
+            : entry?.scheduled && Date.parse(entry.scheduled.publishedAt) > Date.now()
               ? 'Scheduled ' + new Date(entry.scheduled.publishedAt).toLocaleString()
-              : entry?.live
+              : entry?.live || entry?.scheduled
                 ? 'Published'
                 : 'Draft'}
         </span>
