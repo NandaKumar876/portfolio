@@ -1,3 +1,5 @@
+import { JournalRows } from '@/components/JournalRows'
+import { optionalPosts } from '@/lib/journal-store'
 import Image from 'next/image'
 import { SmokeHeadline } from '@/components/SmokeHeadline'
 import Link from 'next/link'
@@ -40,11 +42,12 @@ function SectionHead({
 }
 
 export default async function Home() {
-  const [content, calendar, projects, activity] = await Promise.all([
+  const [content, calendar, projects, activity, posts] = await Promise.all([
     getPortfolioData(),
     getGitHubCalendar(),
     getProjects(),
     getRecentActivity(4),
+    optionalPosts(),
   ])
 
   const { profile, resume, certificates } = content
@@ -58,6 +61,7 @@ export default async function Home() {
      → activity signals (field notes, live feed) → contact. */
   const order = [
     featured.length > 0     ? 'selected-work' : null,
+    posts.length ? 'journal' : null,
     certificates.length > 0 ? 'credentials'    : null,
     'field-notes',
     activity.length > 0     ? 'live-feed'      : null,
@@ -137,6 +141,15 @@ export default async function Home() {
       )}
 
       {/* ═════════════ CREDENTIALS ═════════════ */}
+      {posts.length > 0 && (
+        <section id="journal" className="home-section">
+          <SectionHead index={idx('journal')} eyebrow="Field Notes"
+            title={<>Recently <em>written.</em></>}
+            link={{ href: '/blog', label: 'View all writings' }} />
+          <JournalRows posts={posts.slice(0, 3)} />
+        </section>
+      )}
+
       {certificates.length > 0 && (
         <section id="credentials" className="home-section">
           <SectionHead
@@ -186,7 +199,7 @@ export default async function Home() {
       <section id="field-notes" className="home-section">
         <SectionHead
           index={idx('field-notes')}
-          eyebrow="Field Notes"
+          eyebrow="Developer Activity"
           title={<>A year, <em>day by day</em></>}
         />
         <LiquidGlass className="heatmap-glass" interactive={false}>
