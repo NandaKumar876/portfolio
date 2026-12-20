@@ -18,6 +18,12 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "highlight.js": "^11.13.0",
     "ioredis": "^5.11.0",
     "next": "^16.2.0",
     "nodemailer": "^6.9.16",
@@ -25,6 +31,7 @@
     "react-dom": "^19.2.4",
     "redis": "^5.11.0",
     "resend": "^6.18.1",
+    "sharp": "^0.34.5",
     "zod": "^3.24.2"
   },
   "devDependencies": {
