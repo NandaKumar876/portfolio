@@ -56,19 +56,37 @@ export function RecentActivity({ initial, intervalMs = 90_000 }: Props) {
 
   /* Background refresh */
   useEffect(() => {
+    let controller: AbortController | null = null
+
     async function refresh() {
+      if (document.hidden) return
+      controller?.abort()
+      controller = new AbortController()
       try {
-        const res = await fetch('/api/github/activity', { cache: 'no-store' })
+        const res = await fetch('/api/github/activity', {
+          cache: 'no-store',
+          signal: controller.signal,
+        })
         if (!res.ok) return
         const data = await res.json() as { events: ActivityEvent[] }
-        if (!mountedRef.current) return
+        if (!mountedRef.current || controller.signal.aborted) return
         setEvents((data.events ?? []).slice(0, LIMIT))
       } catch {
-        /* ignore */
+        /* ignore network errors and aborts */
       }
     }
-    const id = setInterval(refresh, intervalMs)
-    return () => clearInterval(id)
+
+    function onVisibilityChange() {
+      if (!document.hidden) void refresh()
+    }
+
+    const id = setInterval(() => void refresh(), intervalMs)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      controller?.abort()
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
   }, [intervalMs])
 
   /* Keep "2m ago" fresh */
