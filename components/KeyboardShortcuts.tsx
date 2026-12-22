@@ -99,7 +99,7 @@ export function KeyboardShortcuts() {
         return
       }
 
-      if (pendingG) {
+      if (pendingG && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const key = e.key.toLowerCase()
         const target = GO_MAP[key]
         if (target) {
@@ -120,6 +120,15 @@ export function KeyboardShortcuts() {
       if (gTimer) clearTimeout(gTimer)
     }
   }, [open, pendingG, router])
+
+  useEffect(() => {
+    if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [open])
 
   // Group shortcuts for display
   const grouped: Record<string, Shortcut[]> = {}
