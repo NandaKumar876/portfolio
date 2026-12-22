@@ -81,6 +81,7 @@ export function CommandPalette({ projects = [] }: { projects?: ProjectLite[] }) 
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
 
   const [stories, setStories] = useState<CommandItem[]>([])
   useEffect(() => {
@@ -196,6 +197,12 @@ export function CommandPalette({ projects = [] }: { projects?: ProjectLite[] }) 
 
   useEffect(() => { setSelected(0) }, [query])
 
+  useEffect(() => {
+    if (!open) return
+    const active = listRef.current?.querySelector('[data-selected="true"]')
+    active?.scrollIntoView({ block: 'nearest' })
+  }, [open, selected, filtered.length])
+
   function runItem(item: CommandItem) {
     setOpen(false)
     if (item.action) { item.action(); return }
@@ -207,9 +214,11 @@ export function CommandPalette({ projects = [] }: { projects?: ProjectLite[] }) 
   function onListKeyDown(e: React.KeyboardEvent) {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
+      if (filtered.length === 0) return
       setSelected(s => Math.min(filtered.length - 1, s + 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
+      if (filtered.length === 0) return
       setSelected(s => Math.max(0, s - 1))
     } else if (e.key === 'Enter') {
       e.preventDefault()
@@ -246,21 +255,24 @@ export function CommandPalette({ projects = [] }: { projects?: ProjectLite[] }) 
           <span className="cmdk-input-hint">ESC</span>
         </div>
 
-        <div className="cmdk-list">
+        <div className="cmdk-list" ref={listRef} role="listbox" aria-label="Search results">
           {filtered.length === 0 && (
             <p className="cmdk-empty">No matches for &ldquo;{query}&rdquo;.</p>
           )}
           {grouped.map(([groupName, items]) => (
-            <div key={groupName}>
-              <div className="cmdk-group-label">{groupName}</div>
+            <div key={groupName} role="group" aria-label={groupName}>
+              <div className="cmdk-group-label" aria-hidden="true">{groupName}</div>
               {items.map(item => {
                 const idx = filtered.indexOf(item)
+                const isSelected = idx === selected
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    role="option"
+                    aria-selected={isSelected}
                     className="cmdk-item"
-                    data-selected={idx === selected || undefined}
+                    data-selected={isSelected || undefined}
                     onMouseEnter={() => setSelected(idx)}
                     onClick={() => runItem(item)}
                   >
