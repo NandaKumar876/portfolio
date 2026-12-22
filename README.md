@@ -14,6 +14,8 @@ Personal portfolio of **Nanda Kumar R** — Full Stack Developer based in Chenna
 ```bash
 npm install
 npm run dev        # → http://localhost:4000
+npm run typecheck  # Type-check with Next.js route types
+npm test           # Run Journal unit tests
 npm run build
 npm run start      # → http://localhost:4000
 ```
@@ -37,7 +39,8 @@ GITHUB_TOKEN=github_pat_your_token_here
 # Redis (for content persistence)
 REDIS_URL=redis://default:your-password@your-host:6379
 
-# Optional — Email notifications for contact form
+# Optional — Email notifications for contact form (Resend or SMTP)
+RESEND_API_KEY=re_your_api_key
 SMTP_HOST=smtp.gmail.com
 SMTP_USER=nandakumarr3030@gmail.com
 SMTP_PASS=your-app-password
@@ -56,6 +59,8 @@ NOTIFY_EMAIL=nandakumarr3030@gmail.com
 | `/about` | Server | Profile summary, stack, experience & education |
 | `/work` | Server + Client | Projects with live tag filter |
 | `/work/[slug]` | Server (SSG) | Project detail with feature highlights |
+| `/blog` | Server | Journal — stories, notes & RSS feed |
+| `/blog/moments` | Server | Journal photo moments gallery |
 | `/services` | Server | Services & engagement types |
 | `/certificates` | Server | Uploaded certificates |
 | `/resume` | Server | Printable resume page + PDF download |

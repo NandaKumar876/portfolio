@@ -15,7 +15,8 @@
     "build": "next build",
     "start": "next start -p 4000",
     "lint": "next typegen && tsc --noEmit",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test tests/journal.test.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",
