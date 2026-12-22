@@ -46,11 +46,12 @@ export function ChapterRail({ chapters }: Props) {
   function go(id: string) {
     const el = document.getElementById(id)
     if (!el) return
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     /* Lock the active state to this section for ~900ms so the observer
        can't override it during the smooth-scroll animation. */
     setActive(id)
-    lockUntilRef.current = Date.now() + 900
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    lockUntilRef.current = prefersReducedMotion ? 0 : Date.now() + 900
+    el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
   }
 
   const activeIndex = Math.max(0, chapters.findIndex(c => c.id === active))
@@ -70,6 +71,7 @@ export function ChapterRail({ chapters }: Props) {
           type="button"
           className={`chapter-rail-item ${active === c.id ? 'is-active' : ''}`}
           onClick={() => go(c.id)}
+          aria-current={active === c.id ? 'location' : undefined}
           aria-label={`Jump to ${c.label}`}
         >
           <span className="chapter-rail-text">
