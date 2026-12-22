@@ -32,16 +32,19 @@ export function Nav() {
   return (
     <nav className="nav" aria-label="Primary">
       <div className="nav-links">
-        {LINKS.map(({ href, label }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={path === href || (href !== '/' && path.startsWith(href + '/')) ? 'page' : undefined}
-            className={`nav-link${path === href || (href !== '/' && path.startsWith(href)) ? ' nav-link--active' : ''}`}
-          >
-            {label}
-          </Link>
-        ))}
+        {LINKS.map(({ href, label }) => {
+          const isActive = path === href || (href !== '/' && path.startsWith(href + '/'))
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive ? 'page' : undefined}
+              className={`nav-link${isActive ? ' nav-link--active' : ''}`}
+            >
+              {label}
+            </Link>
+          )
+        })}
       </div>
       <span className="nav-divider" aria-hidden="true" />
       <div className="nav-actions">
