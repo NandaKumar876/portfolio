@@ -14,6 +14,27 @@ export function ThemeToggle() {
 
   useEffect(() => {
     setTheme(readTheme())
+
+    const observer = new MutationObserver(() => {
+      setTheme(readTheme())
+    })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'graphite-theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+        document.documentElement.setAttribute('data-theme', e.newValue)
+        setTheme(e.newValue)
+      }
+    }
+    window.addEventListener('storage', onStorage)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
   function toggle() {
