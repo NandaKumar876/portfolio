@@ -29,15 +29,18 @@ export function ContactForm() {
   function err(key: string) {
     if (!state || state.ok || !state.errors) return null
     return state.errors[key] ? (
-      <span className="field-error">{state.errors[key]}</span>
+      <span className="field-error" id={`contact-${key}-error`}>{state.errors[key]}</span>
     ) : null
+  }
+
+  function hasError(key: string): boolean {
+    return Boolean(state && !state.ok && state.errors?.[key])
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setPending(true)
     setState(null)
-    console.log('Form submitted')
 
     const formData = new FormData(e.currentTarget)
     const payload = {
@@ -52,7 +55,6 @@ export function ContactForm() {
     }
 
     try {
-      console.log('API called')
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: {
@@ -62,7 +64,6 @@ export function ContactForm() {
       })
 
       const data = await res.json()
-      console.log('[ContactForm] API response received:', data)
 
       if (res.ok && data.ok) {
         setState({ ok: true })
@@ -74,10 +75,8 @@ export function ContactForm() {
           type: 'error',
           text: data.errors?._global || 'Please correct the errors and try again.',
         })
-        console.error('Email failed:', data.errors)
       }
-    } catch (err: any) {
-      console.error('Email failed:', err)
+    } catch {
       setState({
         ok: false,
         errors: {
@@ -98,6 +97,8 @@ export function ContactForm() {
       {/* ─── Floating Toast Notification ─── */}
       {toast && (
         <div
+          role={toast.type === 'error' ? 'alert' : 'status'}
+          aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
           style={{
             position: 'fixed',
             bottom: '24px',
@@ -154,6 +155,8 @@ export function ContactForm() {
           </span>
           <div style={{ flex: 1 }}>{toast.text}</div>
           <button
+            type="button"
+            aria-label="Dismiss notification"
             onClick={() => setToast(null)}
             style={{
               background: 'none',
@@ -209,12 +212,12 @@ export function ContactForm() {
             <div className="form-row-2">
               <div className="form-field">
                 <label className="field-label" htmlFor="contact-name">Name</label>
-                <input id="contact-name" className="field-input" name="name" placeholder="Your name" required />
+                <input id="contact-name" className="field-input" name="name" placeholder="Your name" required aria-invalid={hasError('name') || undefined} aria-describedby={hasError('name') ? 'contact-name-error' : undefined} />
                 {err('name')}
               </div>
               <div className="form-field">
                 <label className="field-label" htmlFor="contact-email">Email</label>
-                <input id="contact-email" className="field-input" name="email" placeholder="you@email.com" type="email" required />
+                <input id="contact-email" className="field-input" name="email" placeholder="you@email.com" type="email" required aria-invalid={hasError('email') || undefined} aria-describedby={hasError('email') ? 'contact-email-error' : undefined} />
                 {err('email')}
               </div>
             </div>
@@ -222,12 +225,12 @@ export function ContactForm() {
             <div className="form-row-2">
               <div className="form-field">
                 <label className="field-label" htmlFor="contact-company">Company</label>
-                <input id="contact-company" className="field-input" name="company" placeholder="Company or team name" />
+                <input id="contact-company" className="field-input" name="company" placeholder="Company or team name" aria-invalid={hasError('company') || undefined} aria-describedby={hasError('company') ? 'contact-company-error' : undefined} />
                 {err('company')}
               </div>
               <div className="form-field">
                 <label className="field-label" htmlFor="contact-inquiry-type">Inquiry type</label>
-                <select id="contact-inquiry-type" className="field-input" name="inquiryType" defaultValue="" required>
+                <select id="contact-inquiry-type" className="field-input" name="inquiryType" defaultValue="" required aria-invalid={hasError('inquiryType') || undefined} aria-describedby={hasError('inquiryType') ? 'contact-inquiryType-error' : undefined}>
                   <option value="" disabled>Select the kind of work</option>
                   {INQUIRY_TYPES.map(option => <option key={option} value={option}>{option}</option>)}
                 </select>
@@ -238,7 +241,7 @@ export function ContactForm() {
             <div className="form-row-2">
               <div className="form-field">
                 <label className="field-label" htmlFor="contact-timeline">Timeline</label>
-                <select id="contact-timeline" className="field-input" name="timeline" defaultValue="" required>
+                <select id="contact-timeline" className="field-input" name="timeline" defaultValue="" required aria-invalid={hasError('timeline') || undefined} aria-describedby={hasError('timeline') ? 'contact-timeline-error' : undefined}>
                   <option value="" disabled>Select a timeline</option>
                   {TIMELINE_OPTIONS.map(option => <option key={option} value={option}>{option}</option>)}
                 </select>
@@ -246,7 +249,7 @@ export function ContactForm() {
               </div>
               <div className="form-field">
                 <label className="field-label" htmlFor="contact-subject">Subject</label>
-                <input id="contact-subject" className="field-input" name="subject" placeholder="Build for a launch, consulting request, redesign…" required />
+                <input id="contact-subject" className="field-input" name="subject" placeholder="Build for a launch, consulting request, redesign…" required aria-invalid={hasError('subject') || undefined} aria-describedby={hasError('subject') ? 'contact-subject-error' : undefined} />
                 {err('subject')}
               </div>
             </div>
@@ -259,6 +262,8 @@ export function ContactForm() {
                 name="message"
                 placeholder="What are you building, what problem needs solving, and what constraints should I know about?"
                 required
+                aria-invalid={hasError('message') || undefined}
+                aria-describedby={hasError('message') ? 'contact-message-error' : undefined}
               />
               {err('message')}
             </div>
