@@ -22,17 +22,26 @@ export function LocalClock({ timezone = 'Asia/Kolkata', label = 'Chennai' }: Pro
       hour: '2-digit', minute: '2-digit', second: '2-digit',
       hour12: false,
     })
-    const tick = () => setNow(fmt.format(new Date()))
+    const tick = () => {
+      if (!document.hidden) setNow(fmt.format(new Date()))
+    }
+    const onVisibilityChange = () => {
+      if (!document.hidden) setNow(fmt.format(new Date()))
+    }
     tick()
     const id = setInterval(tick, 1000)
-    return () => clearInterval(id)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
   }, [timezone])
 
   return (
     <span className="local-clock" suppressHydrationWarning>
       <span className="local-clock-dot" aria-hidden="true" />
       <span className="local-clock-label">{label}</span>
-      <span className="local-clock-time">{now ?? '— : — : —'}</span>
+      <time className="local-clock-time" dateTime={now ?? undefined}>{now ?? '— : — : —'}</time>
     </span>
   )
 }
