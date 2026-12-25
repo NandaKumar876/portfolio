@@ -22,9 +22,11 @@ export function MagneticButton({
   const ref = useRef<HTMLDivElement>(null)
 
   function onMove(e: MouseEvent<HTMLDivElement>) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const el = ref.current
     if (!el) return
     const r = el.getBoundingClientRect()
+    if (r.width === 0 || r.height === 0) return
     const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
     const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
     el.style.setProperty('--magx', `${(dx * pull).toFixed(2)}px`)
@@ -48,7 +50,7 @@ export function MagneticButton({
       onMouseLeave={onLeave}
     >
       {external ? (
-        <a href={href} className={`magnetic ${className}`} target="_blank" rel="noreferrer">
+        <a href={href} className={`magnetic ${className}`} target="_blank" rel="noopener noreferrer">
           {inner}
         </a>
       ) : (
