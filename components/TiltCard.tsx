@@ -20,9 +20,11 @@ export function TiltCard({ className = '', children, max = 6, href }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
   function onMove(e: MouseEvent<HTMLDivElement>) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const el = ref.current
     if (!el) return
     const r = el.getBoundingClientRect()
+    if (r.width === 0 || r.height === 0) return
     const px = (e.clientX - r.left) / r.width - 0.5
     const py = (e.clientY - r.top) / r.height - 0.5
     el.style.setProperty('--tx', `${(-py * max).toFixed(2)}deg`)
