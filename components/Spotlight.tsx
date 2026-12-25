@@ -12,6 +12,7 @@ export function Spotlight() {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const el = ref.current
     if (!el) return
     const parent = el.parentElement
@@ -19,6 +20,7 @@ export function Spotlight() {
 
     function onMove(e: MouseEvent) {
       const r = parent!.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) return
       const x = ((e.clientX - r.left) / r.width) * 100
       const y = ((e.clientY - r.top) / r.height) * 100
       el!.style.setProperty('--sx', `${x}%`)
@@ -28,7 +30,7 @@ export function Spotlight() {
     function onLeave() {
       el!.style.setProperty('--so', '0')
     }
-    parent.addEventListener('mousemove', onMove)
+    parent.addEventListener('mousemove', onMove, { passive: true })
     parent.addEventListener('mouseleave', onLeave)
     return () => {
       parent.removeEventListener('mousemove', onMove)
