@@ -12,12 +12,20 @@ interface Props {
  * Duplicates the list to make the loop seamless.
  */
 export function SkillsMarquee({ items, reverse = false }: Props) {
+  if (items.length === 0) return null
+
   return (
     <div className={`skills-marquee ${reverse ? 'skills-marquee--reverse' : ''}`}>
       <div className="skills-marquee-track">
-        {[...items, ...items].map((item, i) => (
-          <span key={`${item}-${i}`} className="skills-marquee-item">
+        {items.map((item, i) => (
+          <span key={`a-${item}-${i}`} className="skills-marquee-item">
             <span className="skills-marquee-mark" aria-hidden="true">✦</span>
+            {item}
+          </span>
+        ))}
+        {items.map((item, i) => (
+          <span key={`b-${item}-${i}`} className="skills-marquee-item" aria-hidden="true">
+            <span className="skills-marquee-mark">✦</span>
             {item}
           </span>
         ))}
