@@ -35,21 +35,28 @@ export function RepoStars({ repoUrl, variant = 'inline', className = '' }: Props
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
+    setStats(null)
+    setFailed(false)
 
     async function load() {
       try {
-        const res = await fetch(`/api/github/repo?url=${encodeURIComponent(repoUrl)}`)
-        if (!res.ok) { if (!cancelled) setFailed(true); return }
+        const res = await fetch(`/api/github/repo?url=${encodeURIComponent(repoUrl)}`, {
+          signal: controller.signal,
+        })
+        if (!res.ok) {
+          if (!controller.signal.aborted) setFailed(true)
+          return
+        }
         const data = await res.json()
-        if (!cancelled) setStats(data)
+        if (!controller.signal.aborted) setStats(data)
       } catch {
-        if (!cancelled) setFailed(true)
+        if (!controller.signal.aborted) setFailed(true)
       }
     }
 
-    load()
-    return () => { cancelled = true }
+    void load()
+    return () => { controller.abort() }
   }, [repoUrl])
 
   if (failed) return null
