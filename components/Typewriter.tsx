@@ -15,6 +15,11 @@ export function Typewriter() {
   const [idx,      setIdx]      = useState(0)
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setText(ROLES[0])
+      return
+    }
+
     const role  = ROLES[idx]
     let   timer: ReturnType<typeof setTimeout>
 
@@ -33,8 +38,8 @@ export function Typewriter() {
   }, [text, deleting, idx])
 
   return (
-    <p className="hero-role">
-      {text}<span className="cursor" aria-hidden="true" />
+    <p className="hero-role" aria-label={ROLES[idx]}>
+      <span aria-hidden="true">{text}</span><span className="cursor" aria-hidden="true" />
     </p>
   )
 }
